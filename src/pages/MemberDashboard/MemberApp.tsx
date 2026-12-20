@@ -11,6 +11,8 @@ import { workoutService } from '../../services/workoutService';
 import { paymentService } from '../../services/paymentService';
 import { authService } from '../../services/authService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { MuscleBodyMap } from '../../components/workouts/MuscleBodyMap';
+import { ExerciseDetailModal } from '../../components/workouts/ExerciseDetailModal';
 import { ExerciseItem } from '../../types';
 
 const MUSCLE_CATEGORIES = [
@@ -49,6 +51,7 @@ export const MemberApp: React.FC = () => {
   const [library, setLibrary] = useState<{ exercises: ExerciseItem[]; warmups: ExerciseItem[] }>({ exercises: [], warmups: [] });
   const [loading, setLoading] = useState(true);
   const [selectedLibGroup, setSelectedLibGroup] = useState<string>('ALL');
+  const [activeExercise, setActiveExercise] = useState<ExerciseItem | null>(null);
 
   const [scanSuccessMsg, setScanSuccessMsg] = useState('');
   const [lastAttendanceId, setLastAttendanceId] = useState('');
@@ -598,6 +601,12 @@ export const MemberApp: React.FC = () => {
               </div>
             )}
 
+            <MuscleBodyMap
+              gender={profile.gender}
+              selectedGroup={selectedLibGroup}
+              onSelectGroup={setSelectedLibGroup}
+            />
+
             <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
               <h2 className="text-base font-bold">Warm-up Library</h2>
               {library.warmups.map(w => (
@@ -629,13 +638,20 @@ export const MemberApp: React.FC = () => {
                 ))}
               </div>
               {filteredLibrary.map(ex => (
-                <div key={ex.exerciseId} className="p-3 rounded-xl bg-og-charcoal border border-og-border space-y-1">
+                <div
+                  key={ex.exerciseId}
+                  onClick={() => setActiveExercise(ex)}
+                  className="p-3 rounded-xl bg-og-charcoal border border-og-border space-y-1 cursor-pointer hover:border-og-neon/60 transition"
+                >
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-bold">{ex.name}</span>
                     <span className="text-[11px] px-2 py-0.5 rounded bg-og-neon/10 text-og-neon">{ex.muscleGroup}</span>
                   </div>
                   <p className="text-xs text-og-muted">{ex.description}</p>
                   <p className="text-[11px] text-zinc-400">{ex.sets} sets × {ex.repsOrDuration} • Rest {ex.restSeconds}s</p>
+                  <span className="inline-block text-[11px] font-bold text-og-neon underline pt-1">
+                    View GIF & Steps →
+                  </span>
                 </div>
               ))}
             </div>
@@ -801,6 +817,11 @@ export const MemberApp: React.FC = () => {
             </div>
           </div>
         )}
+
+        <ExerciseDetailModal
+          exercise={activeExercise}
+          onClose={() => setActiveExercise(null)}
+        />
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 bg-og-charcoal border-t border-og-border px-2 py-2 flex justify-around z-30">
