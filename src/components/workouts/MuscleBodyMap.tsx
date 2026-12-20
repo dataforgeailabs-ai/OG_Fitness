@@ -13,8 +13,14 @@ const MUSCLEWIKI_SLUG: Record<string, string> = {
   Shoulders: 'shoulders',
   Biceps: 'biceps',
   Triceps: 'triceps',
-  Abs: 'abdominals',
+  Abs: 'abs',
   Legs: 'quads',
+  Glutes: 'glutes',
+  Hamstrings: 'hamstrings',
+  Calves: 'calves',
+  Forearms: 'forearms',
+  Traps: 'traps',
+  LowerBack: 'lowerback',
 };
 
 export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
@@ -41,7 +47,7 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
 
   const muscleWikiUrl =
     selectedGroup !== 'ALL' && MUSCLEWIKI_SLUG[selectedGroup]
-      ? `https://musclewiki.com/exercises/${bodyType.toLowerCase()}/${MUSCLEWIKI_SLUG[selectedGroup]}`
+      ? `https://musclewiki.com/${bodyType.toLowerCase()}/${MUSCLEWIKI_SLUG[selectedGroup]}`
       : null;
 
   return (
