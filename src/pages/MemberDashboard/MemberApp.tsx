@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Home, QrCode, Dumbbell, TrendingUp, CreditCard, User, LogOut,
   AlertTriangle, CheckCircle2, Camera, RefreshCw, ShieldAlert
 } from 'lucide-react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import { memberService } from '../../services/memberService';
 import { attendanceService } from '../../services/attendanceService';
 import { workoutService } from '../../services/workoutService';
@@ -13,7 +13,35 @@ import { authService } from '../../services/authService';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { ExerciseItem } from '../../types';
 
-const MUSCLE_CATEGORIES = ['Chest', 'Back', 'Biceps', 'Triceps', 'Shoulders', 'Legs', 'Abs', 'Cardio', 'Full Body'];
+const MUSCLE_CATEGORIES = [
+  'General',
+  'Warmup',
+  'Full Body',
+  'Chest',
+  'Back',
+  'Biceps',
+  'Triceps',
+  'Shoulders',
+  'Legs',
+  'Abs',
+  'Cardio'
+];
+
+interface MonthlyStats {
+  month: string;
+  visits: number;
+  daysElapsed: number;
+  daysInMonth: number;
+  percentSoFar: number;
+}
+
+interface RecentSession {
+  attendanceId: string;
+  date: string;
+  day: string;
+  checkInTime?: string;
+  groups: string[];
+}
 
 export const MemberApp: React.FC = () => {
   const [tab, setTab] = useState<'HOME' | 'ATTENDANCE' | 'WORKOUTS' | 'PROGRESS' | 'PAYMENTS' | 'PROFILE'>('HOME');
@@ -24,9 +52,14 @@ export const MemberApp: React.FC = () => {
 
   const [scanSuccessMsg, setScanSuccessMsg] = useState('');
   const [lastAttendanceId, setLastAttendanceId] = useState('');
+  const [monthlyStats, setMonthlyStats] = useState<MonthlyStats | null>(null);
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [sessionExercises, setSessionExercises] = useState<ExerciseItem[]>([]);
   const [scanError, setScanError] = useState('');
+  const [cameraActive, setCameraActive] = useState(false);
+
+  const scannerRef = useRef<Html5Qrcode | null>(null);
 
   const [weightInput, setWeightInput] = useState('');
   const [waistInput, setWaistInput] = useState('');
@@ -59,31 +92,71 @@ export const MemberApp: React.FC = () => {
     loadAll();
   }, []);
 
-  useEffect(() => {
-    if (tab !== 'ATTENDANCE' || scanSuccessMsg) return;
-    if (data?.profile?.status === 'EXPIRED') return;
-
-    const scanner = new Html5QrcodeScanner('qr-reader', { fps: 10, qrbox: 240 }, false);
-    scanner.render(
-      async decodedText => {
-        try {
-          setScanError('');
-          await scanner.clear();
-          const res = await attendanceService.markByQR(decodedText);
-          setScanSuccessMsg(res.message);
-          setLastAttendanceId(res.attendance.attendanceId);
-          loadAll();
-        } catch (err: any) {
-          setScanError(err.message || 'QR verification failed');
+  const stopScanner = async () => {
+    if (scannerRef.current) {
+      try {
+        if (scannerRef.current.isScanning) {
+          await scannerRef.current.stop();
         }
-      },
-      () => {}
-    );
+        await scannerRef.current.clear();
+      } catch {
+        // Ignore cleanup errors
+      }
+      scannerRef.current = null;
+    }
+    setCameraActive(false);
+  };
 
+  useEffect(() => {
+    if (tab !== 'ATTENDANCE' || scanSuccessMsg || data?.profile?.status === 'EXPIRED') {
+      stopScanner();
+    }
     return () => {
-      scanner.clear().catch(() => {});
+      stopScanner();
     };
   }, [tab, scanSuccessMsg, data?.profile?.status]);
+
+  const startRearCamera = async () => {
+    setScanError('');
+    await stopScanner();
+
+    const scanner = new Html5Qrcode('qr-reader');
+    scannerRef.current = scanner;
+    setCameraActive(true);
+
+    const config = { fps: 10, qrbox: { width: 240, height: 240 } };
+    const onDecoded = async (decodedText: string) => {
+      try {
+        setScanError('');
+        await stopScanner();
+        const res: any = await attendanceService.markByQR(decodedText);
+        setScanSuccessMsg(res.message || 'Attendance marked for today!');
+        setLastAttendanceId(res.attendance?.attendanceId || '');
+        if (res.monthlyStats) setMonthlyStats(res.monthlyStats);
+        if (res.recentSessions) setRecentSessions(res.recentSessions);
+        loadAll();
+      } catch (err: any) {
+        setScanError(err.message || 'QR verification failed');
+      }
+    };
+
+    try {
+      // Strictly forces the rear (back) camera on Android and iOS
+      await scanner.start({ facingMode: { exact: 'environment' } }, config, onDecoded, () => {});
+    } catch {
+      try {
+        // Safe fallback if a device/browser rejects exact constraints
+        await scanner.start({ facingMode: 'environment' }, config, onDecoded, () => {});
+      } catch (err: any) {
+        setCameraActive(false);
+        setScanError(
+          err?.message?.includes('Permission') || err?.name === 'NotAllowedError'
+            ? 'Camera permission denied. Open this link in Chrome/Safari and allow camera access.'
+            : 'Unable to open rear camera. Please allow camera access and try again.'
+        );
+      }
+    }
+  };
 
   const toggleGroup = (group: string) => {
     const next = selectedGroups.includes(group)
@@ -363,22 +436,57 @@ export const MemberApp: React.FC = () => {
             ) : !scanSuccessMsg ? (
               <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
                 <h2 className="text-base font-bold text-center">Scan Gym Entrance QR</h2>
-                <p className="text-xs text-og-muted text-center">Point your camera at the QR poster at OG Fitness Lab</p>
+                <p className="text-xs text-og-muted text-center">Tap below to open your rear camera and scan the QR poster</p>
                 {scanError && (
                   <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-xs text-center">
                     {scanError}
                   </div>
                 )}
-                <div id="qr-reader" className="rounded-xl overflow-hidden bg-black" />
+                {!cameraActive ? (
+                  <button
+                    type="button"
+                    onClick={startRearCamera}
+                    className="w-full py-3.5 rounded-xl bg-og-neon text-black font-black text-sm flex items-center justify-center gap-2"
+                  >
+                    <Camera className="w-5 h-5" />
+                    Open Rear Camera & Scan QR
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={stopScanner}
+                    className="w-full py-2 rounded-xl bg-og-charcoal border border-og-border text-zinc-300 text-xs font-bold"
+                  >
+                    Stop Camera
+                  </button>
+                )}
+                <div id="qr-reader" className="rounded-xl overflow-hidden bg-black min-h-[20px]" />
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="bg-og-neon/15 border border-og-neon rounded-2xl p-4 flex items-center gap-3">
-                  <CheckCircle2 className="w-7 h-7 text-og-neon shrink-0" />
-                  <div>
-                    <p className="text-sm font-black text-og-neon">{scanSuccessMsg}</p>
-                    <p className="text-xs text-zinc-300">Select your muscle groups below to log today’s training.</p>
+                <div className="bg-og-neon/15 border border-og-neon rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="w-7 h-7 text-og-neon shrink-0" />
+                    <div>
+                      <p className="text-sm font-black text-og-neon">{scanSuccessMsg}</p>
+                      <p className="text-xs text-zinc-300">Select your muscle groups below to log today’s training.</p>
+                    </div>
                   </div>
+
+                  {monthlyStats && (
+                    <div className="pt-3 border-t border-og-neon/25 text-center">
+                      <p className="text-3xl font-black text-white">{monthlyStats.percentSoFar}%</p>
+                      <p className="text-xs text-zinc-300">
+                        {monthlyStats.visits} of {monthlyStats.daysElapsed} days this month
+                      </p>
+                      <div className="mt-2 h-2 w-full rounded-full bg-og-charcoal overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-og-neon transition-all duration-500"
+                          style={{ width: `${Math.min(100, monthlyStats.percentSoFar)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
@@ -448,6 +556,20 @@ export const MemberApp: React.FC = () => {
                     >
                       Save Workout History
                     </button>
+                  </div>
+                )}
+
+                {recentSessions.length > 0 && (
+                  <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-2">
+                    <h3 className="text-sm font-bold">Last 5 Sessions</h3>
+                    {recentSessions.map(s => (
+                      <div key={s.attendanceId} className="flex justify-between items-center text-xs py-2 border-b border-og-border last:border-0 gap-2">
+                        <span className="font-semibold text-white shrink-0">{s.day}, {s.date}</span>
+                        <span className="text-og-neon text-right truncate">
+                          {s.groups.length > 0 ? s.groups.join(', ') : 'Checked in'}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
