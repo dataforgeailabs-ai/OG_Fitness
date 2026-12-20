@@ -41,7 +41,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
         className="w-full max-w-lg rounded-2xl overflow-hidden bg-og-card border border-og-border shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        {/* MuscleWiki-style Blue Header */}
         <div className="bg-blue-800 px-4 py-3.5 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-black text-white leading-tight">
@@ -61,7 +60,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
           </button>
         </div>
 
-        {/* Media / GIF Section */}
         <div className="p-4 space-y-4">
           <div className="relative rounded-xl overflow-hidden bg-og-charcoal border border-og-border">
             <span className="absolute top-2 left-2 z-10 px-2.5 py-0.5 rounded-full bg-amber-400 text-black text-[10px] font-black">
@@ -110,7 +108,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
             )}
           </div>
 
-          {/* Numbered Step-by-Step Instructions */}
           <div className="space-y-3">
             {steps.map((step, idx) => (
               <div key={idx} className="flex items-start gap-3">

@@ -26,13 +26,11 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
     onSelectGroup(selectedGroup === group ? 'ALL' : group);
   };
 
-  // Slight anatomical proportion adjustments for Male vs Female silhouette
   const shoulderOffset = bodyType === 'FEMALE' ? 6 : 0;
   const waistInset = bodyType === 'FEMALE' ? 6 : 0;
 
   return (
     <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
-      {/* Top Bar: Title + Body Type Switch + Rotate Button */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <h2 className="text-base font-black text-white">Interactive Muscle Map</h2>
@@ -74,7 +72,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
         </div>
       </div>
 
-      {/* Anatomical SVG */}
       <div className="flex flex-col items-center justify-center bg-og-charcoal/70 rounded-2xl py-4 border border-og-border/60">
         <span className="text-[10px] font-bold tracking-widest uppercase text-og-muted mb-2">
           {bodyType} • {view} VIEW
@@ -82,11 +79,9 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
 
         {view === 'FRONT' ? (
           <svg viewBox="0 0 220 380" className="w-52 h-80 select-none" aria-label="Front muscle map">
-            {/* Head & Neck */}
             <circle cx="110" cy="30" r="18" fill="#18181b" stroke="#3f3f46" strokeWidth="2" />
             <rect x="101" y="48" width="18" height="14" rx="4" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
 
-            {/* Shoulders */}
             <g onClick={() => handleTap('Shoulders')} className="cursor-pointer transition">
               <path
                 d={`M${68 + shoulderOffset},66 Q${54 + shoulderOffset},72 ${52 + shoulderOffset},92 L${68 + shoulderOffset},96 L${74 + shoulderOffset},70 Z`}
@@ -102,7 +97,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               />
             </g>
 
-            {/* Chest */}
             <g onClick={() => handleTap('Chest')} className="cursor-pointer transition">
               <path
                 d={`M${75 + shoulderOffset},66 L108,68 L108,104 Q${88 + waistInset},106 ${72 + shoulderOffset},96 Z`}
@@ -118,7 +112,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               />
             </g>
 
-            {/* Biceps & Forearms */}
             <g onClick={() => handleTap('Biceps')} className="cursor-pointer transition">
               <rect x={48 + shoulderOffset} y="96" width="17" height="42" rx="8" fill={fillFor('Biceps')} stroke={strokeFor('Biceps')} strokeWidth="1.5" />
               <rect x={155 - shoulderOffset} y="96" width="17" height="42" rx="8" fill={fillFor('Biceps')} stroke={strokeFor('Biceps')} strokeWidth="1.5" />
@@ -126,7 +119,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               <rect x={161 - shoulderOffset} y="141" width="15" height="44" rx="7" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
             </g>
 
-            {/* Abs / Core */}
             <g onClick={() => handleTap('Abs')} className="cursor-pointer transition">
               <rect x={86 + waistInset} y="108" width={22 - waistInset} height="18" rx="4" fill={fillFor('Abs')} stroke={strokeFor('Abs')} strokeWidth="1.5" />
               <rect x="112" y="108" width={22 - waistInset} height="18" rx="4" fill={fillFor('Abs')} stroke={strokeFor('Abs')} strokeWidth="1.5" />
@@ -136,7 +128,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               <rect x="112" y="150" width={20 - waistInset} height="20" rx="4" fill={fillFor('Abs')} stroke={strokeFor('Abs')} strokeWidth="1.5" />
             </g>
 
-            {/* Legs (Quads & Calves) */}
             <g onClick={() => handleTap('Legs')} className="cursor-pointer transition">
               <path d={`M${76 - waistInset / 2},184 L106,184 L102,266 L78,266 Z`} fill={fillFor('Legs')} stroke={strokeFor('Legs')} strokeWidth="1.5" />
               <path d={`M114,184 L${144 + waistInset / 2},184 L142,266 L118,266 Z`} fill={fillFor('Legs')} stroke={strokeFor('Legs')} strokeWidth="1.5" />
@@ -146,11 +137,9 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
           </svg>
         ) : (
           <svg viewBox="0 0 220 380" className="w-52 h-80 select-none" aria-label="Back muscle map">
-            {/* Head & Neck */}
             <circle cx="110" cy="30" r="18" fill="#18181b" stroke="#3f3f46" strokeWidth="2" />
             <rect x="101" y="48" width="18" height="14" rx="4" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
 
-            {/* Rear Shoulders */}
             <g onClick={() => handleTap('Shoulders')} className="cursor-pointer transition">
               <path
                 d={`M${68 + shoulderOffset},66 Q${54 + shoulderOffset},72 ${52 + shoulderOffset},92 L${68 + shoulderOffset},96 L${74 + shoulderOffset},70 Z`}
@@ -166,7 +155,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               />
             </g>
 
-            {/* Back (Traps, Lats, Lower Back) */}
             <g onClick={() => handleTap('Back')} className="cursor-pointer transition">
               <path
                 d={`M${75 + shoulderOffset},66 L${145 - shoulderOffset},66 L${138 - waistInset},128 L${126 - waistInset},168 L${94 + waistInset},168 L${82 + waistInset},128 Z`}
@@ -176,7 +164,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               />
             </g>
 
-            {/* Triceps */}
             <g onClick={() => handleTap('Triceps')} className="cursor-pointer transition">
               <rect x={48 + shoulderOffset} y="96" width="17" height="42" rx="8" fill={fillFor('Triceps')} stroke={strokeFor('Triceps')} strokeWidth="1.5" />
               <rect x={155 - shoulderOffset} y="96" width="17" height="42" rx="8" fill={fillFor('Triceps')} stroke={strokeFor('Triceps')} strokeWidth="1.5" />
@@ -184,7 +171,6 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
               <rect x={161 - shoulderOffset} y="141" width="15" height="44" rx="7" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
             </g>
 
-            {/* Glutes, Hamstrings & Calves */}
             <g onClick={() => handleTap('Legs')} className="cursor-pointer transition">
               <path d={`M${76 - waistInset / 2},174 L108,174 L108,210 L${76 - waistInset / 2},206 Z`} fill={fillFor('Legs')} stroke={strokeFor('Legs')} strokeWidth="1.5" />
               <path d={`M112,174 L${144 + waistInset / 2},174 L${144 + waistInset / 2},206 L112,210 Z`} fill={fillFor('Legs')} stroke={strokeFor('Legs')} strokeWidth="1.5" />
