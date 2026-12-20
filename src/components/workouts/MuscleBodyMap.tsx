@@ -7,22 +7,6 @@ interface MuscleBodyMapProps {
   onSelectGroup: (group: string) => void;
 }
 
-const MUSCLEWIKI_SLUG: Record<string, string> = {
-  Chest: 'chest',
-  Back: 'lats',
-  Shoulders: 'shoulders',
-  Biceps: 'biceps',
-  Triceps: 'triceps',
-  Abs: 'abs',
-  Legs: 'quads',
-  Glutes: 'glutes',
-  Hamstrings: 'hamstrings',
-  Calves: 'calves',
-  Forearms: 'forearms',
-  Traps: 'traps',
-  LowerBack: 'lowerback',
-};
-
 export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
   gender = 'Male',
   selectedGroup,
@@ -45,18 +29,13 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
   const shoulderOffset = bodyType === 'FEMALE' ? 6 : 0;
   const waistInset = bodyType === 'FEMALE' ? 6 : 0;
 
-  const muscleWikiUrl =
-    selectedGroup !== 'ALL' && MUSCLEWIKI_SLUG[selectedGroup]
-      ? `https://musclewiki.com/${bodyType.toLowerCase()}/${MUSCLEWIKI_SLUG[selectedGroup]}`
-      : null;
-
   return (
     <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <h2 className="text-base font-black text-white">Interactive Muscle Map</h2>
           <p className="text-[11px] text-og-muted">
-            Tap any muscle to filter workouts or open MuscleWiki
+            Tap any muscle to filter workouts or open MuscleWiki for form GIFs
           </p>
         </div>
 
@@ -219,17 +198,20 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
           )}
         </div>
 
-        {muscleWikiUrl && (
-          <a
-            href={muscleWikiUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition w-[90%]"
-          >
-            Open {selectedGroup} on MuscleWiki ({bodyType})
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        )}
+        <a
+          href="https://musclewiki.com/"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition w-[90%]"
+        >
+          {selectedGroup === 'ALL'
+            ? 'Open MuscleWiki (Free Form GIFs)'
+            : `Open MuscleWiki for ${selectedGroup} GIFs`}
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+        <p className="mt-1.5 text-[10px] text-zinc-400 text-center px-4">
+          Tap the same muscle on MuscleWiki to view step-by-step GIFs
+        </p>
       </div>
     </div>
   );
