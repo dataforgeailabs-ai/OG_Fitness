@@ -1,4 +1,4 @@
-const CACHE_NAME = 'og-fitness-lab-shell-v4';
+const CACHE_NAME = 'og-fitness-lab-shell-v5';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 
 self.addEventListener('install', event => {
