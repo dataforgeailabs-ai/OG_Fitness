@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { RotateCw, ExternalLink } from 'lucide-react';
 
 interface MuscleBodyMapProps {
   gender?: string;
   selectedGroup: string;
   onSelectGroup: (group: string) => void;
 }
+
+const MUSCLEWIKI_SLUG: Record<string, string> = {
+  Chest: 'chest',
+  Back: 'lats',
+  Shoulders: 'shoulders',
+  Biceps: 'biceps',
+  Triceps: 'triceps',
+  Abs: 'abdominals',
+  Legs: 'quads',
+};
 
 export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
   gender = 'Male',
@@ -29,13 +39,18 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
   const shoulderOffset = bodyType === 'FEMALE' ? 6 : 0;
   const waistInset = bodyType === 'FEMALE' ? 6 : 0;
 
+  const muscleWikiUrl =
+    selectedGroup !== 'ALL' && MUSCLEWIKI_SLUG[selectedGroup]
+      ? `https://musclewiki.com/exercises/${bodyType.toLowerCase()}/${MUSCLEWIKI_SLUG[selectedGroup]}`
+      : null;
+
   return (
     <div className="bg-og-card border border-og-border rounded-2xl p-4 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <h2 className="text-base font-black text-white">Interactive Muscle Map</h2>
           <p className="text-[11px] text-og-muted">
-            Tap any muscle to open its exercises & form guide
+            Tap any muscle to filter workouts or open MuscleWiki
           </p>
         </div>
 
@@ -197,6 +212,18 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
             </button>
           )}
         </div>
+
+        {muscleWikiUrl && (
+          <a
+            href={muscleWikiUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition w-[90%]"
+          >
+            Open {selectedGroup} on MuscleWiki ({bodyType})
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        )}
       </div>
     </div>
   );
